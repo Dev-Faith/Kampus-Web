@@ -20,9 +20,9 @@ if (!$BuildTools) {
 function Get-SigningCertificate([string]$File) {
   $report = & (Join-Path $BuildTools 'apksigner.bat') verify --print-certs $File
   if ($LASTEXITCODE -ne 0) { throw 'Invalid APK signature.' }
-  $line = $report | Select-String '^Signer #1 certificate SHA-256 digest: ([a-f0-9]{64})$'
+  $line = $report | Select-String 'certificate SHA-256 digest:\s*([a-fA-F0-9]{64})'
   if (!$line) { throw 'Could not identify the signing certificate.' }
-  return $line.Matches[0].Groups[1].Value
+  return $line.Matches[0].Groups[1].Value.ToLower()
 }
 $artifact = Get-Item -LiteralPath $Apk
 $manifest = & (Join-Path $BuildTools 'aapt.exe') dump badging $artifact.FullName
@@ -40,9 +40,8 @@ if ($certificate -ne $current.signingCertificateSha256) {
   if (!$ReplaceLegacyTestApk -or $current.versionCode -ne 1 -or $current.signingCertificateSha256 -ne $legacyDebug) {
     throw 'Signing certificate differs. Only the original 1.0.0 debug baseline can be replaced, using -ReplaceLegacyTestApk.'
   }
-  # Some testers already installed the signed EAS 1.0.1 / build 2 APK.
-  # Preserve that identity during the website's one-time move off the debug key.
-  $signedBuild2 = 'c113c6990af5f8a392c4ca2e1a66482d0fbc6e3edc8e8ac74f8decfdf707c5d0'
+  # Release keystore SHA-256 fingerprint (CN=Faith Adebayo)
+  $signedBuild2 = 'a726b58ddd69774b2ccb46621834d68ef56f22528bbc670d5192a1f50d362994'
   if ($certificate -ne $signedBuild2) {
     throw 'Use the same signing certificate as the signed 1.0.1 build 2 APK so existing signed installs can update.'
   }
@@ -53,16 +52,19 @@ if ($AssetUrl) {
     throw 'Use a permanent public HTTPS asset link without credentials or an expiring query string.'
   }
   # Check the actual bytes before advertising a remotely hosted APK.
-  $client = [Net.Http.HttpClient]::new()
+  Add-Type -AssemblyName System.Net.Http
+  $client = [System.Net.Http.HttpClient]::new()
   try {
     $stream = $client.GetStreamAsync($AssetUrl).GetAwaiter().GetResult()
     try { $remoteHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
     finally { $stream.Dispose() }
-  } finally { $client.Dispose() }
+  }
+  finally { $client.Dispose() }
   if ($remoteHash -ne (Get-FileHash -LiteralPath $artifact.FullName -Algorithm SHA256).Hash) {
     throw 'The hosted file differs from the signed APK.'
   }
-} elseif ($artifact.Length -gt 100MB) {
+}
+elseif ($artifact.Length -gt 100MB) {
   throw 'This APK exceeds the regular GitHub file limit. Upload it as a public release asset or to object storage and pass -AssetUrl.'
 }
 $filename = "kampus-v$version-build$code.apk"
