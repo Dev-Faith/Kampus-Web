@@ -20,12 +20,12 @@ function PaymentCallbackContent() {
     const providerStatus = params.get("status")?.toLowerCase();
     const reference = params.get("tx_ref");
     const transactionId = params.get("transaction_id");
-    if (providerStatus !== "successful" || !reference || !transactionId) {
+    if (providerStatus !== "successful" || !reference) {
       setState(providerStatus === "cancelled" || providerStatus === "failed" ? "failed" : "pending");
       return;
     }
 
-    bookingsApi.verifyPayment({ reference, transactionId })
+    bookingsApi.verifyPayment({ reference, ...(transactionId ? { transactionId } : {}) })
       .then((result) => {
         const status = String(result.status || result.escrowStatus || "").toUpperCase();
         if (status === "REFUNDED") setState("refunded");
@@ -50,12 +50,12 @@ function PaymentCallbackContent() {
     pending: {
       icon: <Clock3 className="h-8 w-8 text-warning" />,
       title: "Confirmation is still pending",
-      body: "The provider has not confirmed the payment yet. Check your booking again shortly; a successful provider verification will update it automatically.",
+      body: "We’re checking this transaction against Flutterwave. Do not pay again. Use Check again or open your booking to refresh its status.",
     },
     failed: {
       icon: <XCircle className="h-8 w-8 text-destructive" />,
       title: "Payment was not completed",
-      body: "No inspection extension has been applied. You can return to your booking and try again while the extension window is open.",
+      body: "Kampus has not confirmed this payment. Do not start another payment for the same booking; check its status or contact support so we can verify the transaction.",
     },
     refund: {
       icon: <Clock3 className="h-8 w-8 text-warning" />,

@@ -26,7 +26,7 @@ export interface InitPaymentResponse {
 }
 
 export interface VerifyPaymentPayload {
-  transactionId: string;
+  transactionId?: string;
   reference: string;
 }
 

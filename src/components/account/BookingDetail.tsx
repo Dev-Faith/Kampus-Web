@@ -62,6 +62,20 @@ export function BookingDetail({ id }: { id: string }) {
       }
     });
   }
+  async function checkPaymentStatus() {
+    if (!b?.paymentReference) return;
+    await run(async () => {
+      const result = await bookingsApi.verifyPayment({
+        reference: b.paymentReference!,
+      });
+      const status = String(result.escrowStatus || result.status || "").toUpperCase();
+      if (["HELD", "DISPUTED", "PAYOUT_PENDING", "RELEASED"].includes(status)) {
+        toast.success("Payment confirmed. Your booking has been updated.");
+      } else {
+        toast.info("Still checking with Flutterwave. Please do not pay again.");
+      }
+    });
+  }
   async function submitReview() {
     setReviewBusy(true);
     setActionError("");
@@ -88,6 +102,11 @@ export function BookingDetail({ id }: { id: string }) {
     );
   const actions = bookingActions(b),
     payment = b.escrow?.status.toUpperCase();
+  const hasPendingLiveCheckout =
+    b.status.toUpperCase() === "PENDING" &&
+    payment === "PENDING" &&
+    b.paymentMode === "flutterwave" &&
+    Boolean(b.paymentReference);
   return (
     <div className="space-y-6">
       <Link href="/bookings" className="text-brand-strong">
@@ -195,9 +214,20 @@ export function BookingDetail({ id }: { id: string }) {
               {b.paymentMode === "test" ? "test payment" : "payment"}
             </Button>
           )}
+          {hasPendingLiveCheckout && (
+            <div className="space-y-3 rounded-xl border border-warning/30 bg-warning/10 p-4">
+              <p className="text-sm text-foreground">
+                A checkout has already been started for this booking. We’ll verify that transaction before allowing another payment. Please don’t pay again.
+              </p>
+              <Button disabled={busy} onClick={() => void checkPaymentStatus()}>
+                {busy ? "Checking…" : "Check payment status"}
+              </Button>
+            </div>
+          )}
           {b.status.toUpperCase() === "PENDING" &&
             payment === "PENDING" &&
-            !actions.pay && (
+            !actions.pay &&
+            !hasPendingLiveCheckout && (
               <p>
                 Checkout is currently unavailable. Your unpaid reservation
                 remains visible here.

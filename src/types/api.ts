@@ -165,6 +165,7 @@ export interface Booking {
   id: string;
   lodgeId: string;
   studentId: string;
+  paymentReference?: string | null;
   moveInDate: string;
   status:
     | "PENDING"

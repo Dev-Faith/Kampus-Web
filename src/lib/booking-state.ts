@@ -32,6 +32,7 @@ export function bookingActions(b: Booking) {
     pay:
       status === "PENDING" &&
       (!payment || payment === "PENDING") &&
+      !(b.paymentMode === "flutterwave" && Boolean(b.paymentReference)) &&
       b.escrowCheckoutEnabled === true,
     cancel:
       ["PENDING", "CONFIRMED", "ACTIVE"].includes(status) &&
