@@ -59,6 +59,7 @@ export interface Property {
   distanceToCampus: number | null;
   numberOfRooms: number | null;
   serviceFee: number | null;
+  agentFeePercent?: number;
   verifiedHost: boolean | null;
   address: {
     street: string;

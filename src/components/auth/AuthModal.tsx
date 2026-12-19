@@ -109,10 +109,10 @@ function AuthFlow({ onClose, defaultRole, defaultMode }: Required<Omit<AuthModal
         <fieldset disabled={isLoading || Boolean(challenge)} className="space-y-2">
           <legend className="text-sm font-medium mb-2">{mode === "signup" ? "I’m joining as a" : "Account type"}</legend>
           <div className="grid grid-cols-2 gap-2">
-            {(["STUDENT", "LANDLORD"] as const).map((value) => <Button key={value} type="button" variant={role === value ? "default" : "outline"} aria-pressed={role === value} onClick={() => { setRole(value); resetCode(); }}>{value === "STUDENT" ? "Student" : "Landlord"}</Button>)}
+            {(["STUDENT", "LANDLORD"] as const).map((value) => <Button key={value} type="button" variant={role === value ? "default" : "outline"} aria-pressed={role === value} onClick={() => { setRole(value); resetCode(); }}>{value === "STUDENT" ? "Student" : "Agent / Landlord"}</Button>)}
           </div>
         </fieldset>
-        {mode === "signup" && <p className="text-xs text-muted-foreground">1. Email and password · 2. Verify email · 3. Complete profile<br />Student and landlord accounts are separate. Each needs its own email and contact number.</p>}
+        {mode === "signup" && <p className="text-xs text-muted-foreground">1. Email and password · 2. Verify email · 3. Complete profile<br />Student and Agent / Landlord accounts are separate. Each needs its own email and contact number.</p>}
         {mode === "signup" && !status?.emailVerificationAvailable && <div role="status" className="rounded-xl border border-border bg-muted/50 p-3 text-sm">
           {status ? (status.verificationMethod === 'email' ? status.message : 'Email registration is being enabled. Existing users can sign in with their password.') : statusFailed ? "We couldn’t check email verification availability. Please try again." : "Checking email verification availability…"}
           {statusFailed && <Button className="mt-2" variant="outline" onClick={() => { setStatusFailed(false); setStatusAttempt(statusAttempt + 1); }}>Retry availability check</Button>}

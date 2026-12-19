@@ -32,12 +32,12 @@ export function HostRegistrationModal({
         showCloseButton={!isLoading}
       >
         <DialogTitle className="pr-7 text-xl font-bold">
-          {host ? "Complete your landlord profile" : "Use a landlord account"}
+          {host ? "Complete your Agent / Landlord profile" : "Use an Agent / Landlord account"}
         </DialogTitle>
         <DialogDescription>
           {host
             ? "Finish your registration to manage your rental units."
-            : "Student and landlord accounts are separate. Your student account will stay unchanged."}
+            : "Student and Agent / Landlord accounts are separate. Your student account will stay unchanged."}
         </DialogDescription>
         {host ? (
           isOpen && (
@@ -51,7 +51,7 @@ export function HostRegistrationModal({
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Sign out, then sign in to your landlord account or create one with
+              Sign out, then sign in to your Agent / Landlord account or create one with
               a different phone number and email.
             </p>
             <Button
@@ -60,7 +60,7 @@ export function HostRegistrationModal({
                 window.location.assign("/host/dashboard?register=1");
               }}
             >
-              Sign out and continue as landlord
+              Sign out and continue as Agent / Landlord
             </Button>
             <Button variant="outline" onClick={onClose}>
               Keep my current account

@@ -68,11 +68,11 @@ export function DualAudienceSection() {
               <Shield className="h-5 w-5" />
             </div>
             <h4 className="text-base font-bold text-slate-900 dark:text-white">
-              Zero Fake Agents & Extortion
+              Clear fees before booking
             </h4>
             <p className="text-xs text-slate-600 dark:text-[#93A89D] leading-relaxed">
-              No more &ldquo;inspection fee&rdquo; scams. Every lodge on Kampus is
-              verified with registered physical owners. Transparent one-off pricing.
+              Viewing is free. Any agent fee is shown before you book and capped
+              at 10% of rent; Kampus’s 3% protection fee is calculated on rent alone.
             </p>
           </div>
 
@@ -115,8 +115,9 @@ export function DualAudienceSection() {
               Payout Status Tracking
             </h4>
             <p className="text-xs text-slate-600 dark:text-[#93A89D] leading-relaxed">
-              Eliminate defaulted payments and tenant chasing. Students prepay their
-              payment status and inspection approval in Kampus before payout processing.
+              Track student payments and inspection status in Kampus. Your 2%
+              success fee is deducted from rent plus any disclosed agent fee only
+              when an eligible host payout is sent.
             </p>
           </div>
 

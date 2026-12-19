@@ -30,9 +30,9 @@ const FAQS: FaqItem[] = [
       "Kampus displays a unique inspection code in your booking after payment is confirmed. Share it with the host only after inspecting the room and receiving the keys. The host enters the code to record inspection approval and queue payout processing.",
   },
   {
-    question: "Do I have to pay any agent or inspection fee before seeing a lodge?",
+    question: "What fees will I see before I book?",
     answer:
-      "Never. Kampus strictly bans viewing/inspection fees. All listings feature high-resolution photos, 360° virtual tours, and verified physical details for free. You can view as many lodges as you want without paying a single kobo.",
+      "There is no fee to view a unit. Before you book, Kampus shows the annual rent, any agent fee (capped at 10% of rent), and the Kampus protection fee (3% of rent). No viewing or surprise inspection fee is added.",
   },
   {
     question: "How does roommate matching work for flatshares in Minna?",

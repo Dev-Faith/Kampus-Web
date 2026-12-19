@@ -48,7 +48,7 @@ export default function SettingsPage() {
                 </div>
                 {user.role === "ADMIN" ? (
                   <p className="text-muted-foreground">
-                    Sign in with your student or landlord account to edit its
+                    Sign in with your student or Agent / Landlord account to edit its
                     profile.
                   </p>
                 ) : (
@@ -84,7 +84,7 @@ export default function SettingsPage() {
                   <h2 className="font-semibold">Account</h2>
                   <p className="text-sm text-muted-foreground">
                     {user.role === "LANDLORD"
-                      ? "Landlord"
+                      ? "Agent / Landlord"
                       : user.role === "ADMIN"
                         ? "Administrator"
                         : "Student"}{" "}

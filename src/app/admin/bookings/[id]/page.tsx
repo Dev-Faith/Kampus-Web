@@ -27,7 +27,11 @@ interface Booking extends AdminRow {
     id: string;
     reference: string;
     status: string;
+    grossAmount: string;
+    hostSuccessFeePercent: string;
+    hostSuccessFee: string;
     amount: string;
+    fee: string;
     failureReason?: string;
   }[];
   paymentLedger: {
@@ -250,7 +254,9 @@ export default function BookingSupportPage() {
               </ul>
               {row.payoutAttempts.map((a) => (
                 <p key={a.id}>
-                  Transfer {a.reference}: {a.status} · {money(a.amount)}{" "}
+                  Transfer {a.reference}: {a.status} · Gross {money(a.grossAmount)}
+                  · Host fee ({a.hostSuccessFeePercent}%): {money(a.hostSuccessFee)}
+                  · Net transfer {money(a.amount)} · Provider fee {money(a.fee)}{" "}
                   {a.failureReason ? "· " + a.failureReason : ""}
                 </p>
               ))}

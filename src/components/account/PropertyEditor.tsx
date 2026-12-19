@@ -122,7 +122,7 @@ function Editor({
       numberOfRooms: num("numberOfRooms"),
       capacity: num("capacity"),
       rent: num("rent"),
-      serviceFee: num("serviceFee"),
+      agentFeePercent: num("agentFeePercent"),
       amenities: f.getAll("amenities").map(String),
       rules,
       availableFrom: str("availableFrom") || undefined,
@@ -411,21 +411,23 @@ function Editor({
                 />
               </label>
               <label>
-                Service fee (₦)
+                Agent fee (%)
                 <input
-                  name="serviceFee"
+                  name="agentFeePercent"
                   required
                   type="number"
                   min={0}
-                  max={9999999999999.99}
-                  step="0.01"
-                  defaultValue={unit?.serviceFee ?? 0}
+                  max={10}
+                  step="0.1"
+                  defaultValue={unit?.agentFeePercent ?? 0}
                   className={inputClass}
                 />
               </label>
             </div>
             <p className="text-sm text-muted-foreground">
-              Select only the amenities provided with this unit.
+              Set a transparent agent fee from 0% to 10% of rent. Students see
+              it before booking. Kampus separately adds a 3% protection fee on
+              rent at checkout. Select only amenities provided with this unit.
             </p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {amenities.map((a) => (

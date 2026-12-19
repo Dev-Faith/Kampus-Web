@@ -29,6 +29,7 @@ import { getCampusAreaLabel } from "@/lib/constants/campus-areas";
 import { listingUrl } from "@/lib/constants/site";
 import { getUnitAvailability } from "@/lib/lodge-availability";
 import type { BackendLodge, Booking } from "@/types/api";
+type HostReview = { id: string; rating: number; comment?: string | null; createdAt: string; studentName: string; verifiedBooking: boolean };
 export default function Page() {
   const { id } = useParams<{ id: string }>();
   const user = useAuthStore((s) => s.user);
@@ -55,6 +56,9 @@ function Unit({ id }: { id: string }) {
     error,
     reload,
   } = useApiResource<BackendLodge>(`/lodges/${encodeURIComponent(id)}`);
+  const reviews = useApiResource<HostReview[]>(
+    l?.landlord?.id ? `/landlords/${encodeURIComponent(l.landlord.id)}/reviews` : null,
+  );
   const reservation = useApiResource<ApiPage<Booking>>(
     user?.role === "STUDENT"
       ? `/bookings?view=active&lodgeId=${encodeURIComponent(id)}&pageSize=1`
@@ -254,11 +258,14 @@ function Unit({ id }: { id: string }) {
             ) : null}
           </Panel>
           <Panel>
-            <h2 className="text-xl font-semibold">Your landlord</h2>
+            <h2 className="text-xl font-semibold">Your host</h2>
             <p>
-              {l.landlord?.fullName || "Landlord"}
-              {l.landlord?.isVerified ? " · Verified" : ""}
+              {l.landlord?.fullName || "Agent / Landlord"}
+              {l.landlord?.isVerified ? " · Verified host" : ""}
             </p>
+            {(l.landlord?.reviewCount ?? 0) > 0 && (
+              <p className="text-sm text-muted-foreground">★ {Number(l.landlord?.rating ?? 0).toFixed(1)} · {l.landlord?.reviewCount} verified student reviews</p>
+            )}
             {l.landlord?.phone && (
               <div className="flex flex-wrap gap-4">
                 <a
@@ -277,6 +284,21 @@ function Unit({ id }: { id: string }) {
                 </a>
               </div>
             )}
+            {reviews.data?.length ? (
+              <div className="mt-4 space-y-3 border-t border-border pt-4">
+                <h3 className="font-semibold">Student experiences</h3>
+                {reviews.data.slice(0, 5).map((review) => (
+                  <article key={review.id} className="rounded-xl bg-muted/50 p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-medium">{review.studentName}</p>
+                      <p className="text-amber-600" aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</p>
+                    </div>
+                    {review.comment && <p className="mt-1 text-sm text-muted-foreground">{review.comment}</p>}
+                    <p className="mt-2 text-xs text-muted-foreground">Verified Kampus booking</p>
+                  </article>
+                ))}
+              </div>
+            ) : null}
           </Panel>
         </div>
         <div>
@@ -287,12 +309,14 @@ function Unit({ id }: { id: string }) {
                 / year
               </span>
             </h2>
-            <p className="text-muted-foreground">
-              Service fee: {money(l.serviceFee)}
-            </p>
+            <dl className="mt-3 space-y-2 text-sm text-muted-foreground">
+              <div className="flex justify-between gap-4"><dt>Agent fee ({Number(l.agentFeePercent ?? 0)}%)</dt><dd>{money(Number(l.rent) * Number(l.agentFeePercent ?? 0) / 100)}</dd></div>
+              <div className="flex justify-between gap-4"><dt>Kampus protection fee (3% of rent)</dt><dd>{money(l.serviceFee)}</dd></div>
+            </dl>
             <p className="border-t border-border pt-4 font-semibold">
-              Booking total: {money(Number(l.rent) + Number(l.serviceFee))}
+              Total at booking: {money(Number(l.rent) + Number(l.serviceFee) + Number(l.rent) * Number(l.agentFeePercent ?? 0) / 100)}
             </p>
+            <p className="text-xs text-muted-foreground">No viewing fee. All booking charges are shown before payment.</p>
             <ErrorNotice error={reservation.error} retry={reservation.reload} />
             {existing ? (
               <>

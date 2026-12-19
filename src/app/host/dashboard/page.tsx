@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <AccountPage
       title="Host overview"
-      description="Your units, reservations and confirmed earnings."
+      description="Your units, reservations and net payouts received."
       roles={["LANDLORD"]}
     >
       <Dashboard />
@@ -29,7 +29,7 @@ function Dashboard() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Confirmed earnings", money(s.revenue)],
+              ["Net paid out", money(s.revenue)],
               ["Total units", s.totalProperties],
               ["Available units", s.availableProperties],
               ["Occupied units", s.occupiedProperties ?? 0],
@@ -44,9 +44,22 @@ function Dashboard() {
               </Panel>
             ))}
           </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              ["Held for inspection", money(s.heldEarnings ?? 0)],
+              ["Ready for withdrawal", money(s.readyToWithdraw ?? 0)],
+              ["Total paid out", money(s.paidOut ?? s.revenue)],
+            ].map(([label, value]) => (
+              <Panel key={String(label)}>
+                <p className="text-sm text-muted-foreground">{label}</p>
+                <p className="text-2xl font-semibold">{value}</p>
+              </Panel>
+            ))}
+          </div>
           <p className="text-sm text-muted-foreground">
-            Unpaid reservations do not count as occupied units or confirmed
-            earnings.
+            Host proceeds are rent plus your disclosed agent fee. A 2% Kampus
+            success fee is deducted when a payout is sent; the student’s 3%
+            rent-based protection fee is not part of your payout.
           </p>
         </>
       )}
@@ -77,6 +90,18 @@ function Dashboard() {
           </Link>
         ))}
       </div>
+      <Panel>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-semibold">Agent / Landlord support</h2>
+            <p className="text-muted-foreground">Questions about listings, bookings, or payouts?</p>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            <a className="text-brand-strong underline" href="https://wa.me/2348147896105" target="_blank" rel="noreferrer">WhatsApp 0814 789 6105</a>
+            <a className="text-brand-strong underline" href="mailto:host-support@kampus.homes">host-support@kampus.homes</a>
+          </div>
+        </div>
+      </Panel>
     </>
   );
 }

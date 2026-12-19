@@ -78,7 +78,7 @@ export function AccountPage({
             <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
               <p>
                 This page is for{" "}
-                {roles.map((r) => r.toLowerCase()).join(" and ")} accounts.
+                {roles.map((r) => r === "LANDLORD" ? "Agent / Landlord" : r.toLowerCase()).join(" and ")} accounts.
               </p>
               <Link
                 href={

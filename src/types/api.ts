@@ -120,6 +120,7 @@ export interface BackendLodge {
   longitude: number | null;
   rent: number | null;
   serviceFee: number | null;
+  agentFeePercent?: number;
   numberOfRooms: number | null;
   capacity: number | null;
   category: string | null;
@@ -182,8 +183,21 @@ export interface Booking {
   specialRequests?: string;
   inspectionCode?: string;
   rent?: number;
+  agentFeePercent?: number;
+  agentFee?: number;
   serviceFee?: number;
   totalAmount?: number;
+  canReview?: boolean;
+  landlordReview?: { id: string; rating: number; comment?: string | null; createdAt: string } | null;
+  hostPayout?: {
+    grossAmount: number;
+    hostSuccessFee: number;
+    payoutAmount: number;
+    feePercent: number;
+    transferFee: number | null;
+    transferStatus: string | null;
+    estimated: boolean;
+  };
   amount: number;
   escrowStatus?: EscrowStatus | "pending" | "held" | "released" | "disputed" | "refunded";
   escrow?: EscrowTransaction;
@@ -229,6 +243,9 @@ export interface LandlordStats {
   pendingConfirmations: number;
   confirmedBookings: number;
   revenue: number;
+  heldEarnings?: number;
+  readyToWithdraw?: number;
+  paidOut?: number;
   averageRating: number;
   reviewCount: number;
 }

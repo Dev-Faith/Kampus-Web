@@ -184,14 +184,6 @@ function ProfileForm({
             (profile.landlord?.businessName || "")
               ? { businessName: values.businessName.trim() }
               : {}),
-            ...(!settings
-              ? {
-                  bankName: values.bankName.trim(),
-                  bankAccountNumber: values.bankAccountNumber.trim(),
-                  bankAccountName: values.bankAccountName.trim(),
-                  bvn: values.bvn.trim(),
-                }
-              : {}),
           }
         : {
             ...common,
@@ -228,7 +220,7 @@ function ProfileForm({
       <p className="text-sm text-muted-foreground">
         {settings
           ? "Update your contact and profile details below."
-          : `Complete your ${host ? "landlord" : "student"} profile below.`}
+          : `Complete your ${host ? "Agent / Landlord" : "student"} profile below.`}
       </p>
       <fieldset disabled={busy} className="space-y-4 disabled:opacity-60">
         <ProfilePhotoField
@@ -292,42 +284,14 @@ function ProfileForm({
         )}
         {host ? (
           <>
-            {field("businessName", "Business or lodge name (optional)", {
+            {field("businessName", "Agency, business, or lodge name (optional)", {
               required: false,
             })}
             {!settings && (
-              <>
-                <div className="border-t border-border pt-4 space-y-1">
-                  <h3 className="font-semibold">Identity and payout details</h3>
-                  <p className="text-sm text-muted-foreground">
-                    These details are reviewed separately. Registration does not
-                    mean your account is verified or ready for payouts.
-                  </p>
-                </div>
-                {field("bankName", "Bank name", {
-                  maxLength: 100,
-                  pattern: ".*\\S.*",
-                })}
-                {field("bankAccountNumber", "Bank account number", {
-                  inputMode: "numeric",
-                  pattern: "[0-9]{10}",
-                  minLength: 10,
-                  maxLength: 10,
-                  title: "Enter a 10-digit account number",
-                  autoComplete: "off",
-                })}
-                {field("bankAccountName", "Account holder’s name", {
-                  pattern: ".*\\S.*",
-                })}
-                {field("bvn", "Bank Verification Number (BVN)", {
-                  inputMode: "numeric",
-                  pattern: "[0-9]{11}",
-                  minLength: 11,
-                  maxLength: 11,
-                  title: "Enter your 11-digit BVN",
-                  autoComplete: "off",
-                })}
-              </>
+              <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+                You can list units after completing your profile. Bank details
+                and BVN are requested only when you set up a withdrawal.
+              </p>
             )}
           </>
         ) : (

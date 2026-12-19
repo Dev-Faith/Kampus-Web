@@ -29,6 +29,7 @@ type HostBooking = {
   status: Booking["status"];
   moveInDate: string;
   estimatedRent: number;
+  hostPayout?: Booking["hostPayout"];
   specialRequests?: string;
   escrow: Booking["escrow"];
 };
@@ -116,6 +117,14 @@ function Bookings() {
                 <p className="text-sm text-muted-foreground">
                   Move-in: {date(b.moveInDate)} · Rent: {money(b.estimatedRent)}
                 </p>
+                {b.hostPayout && (
+                  <p className="text-sm text-muted-foreground">
+                    Expected host payout: {money(b.hostPayout.payoutAmount)}
+                    {b.hostPayout.feePercent > 0
+                      ? ` after ${b.hostPayout.feePercent}% fee (${money(b.hostPayout.hostSuccessFee)})`
+                      : " · no success fee applies"}
+                  </p>
+                )}
                 {b.specialRequests && (
                   <p className="whitespace-pre-wrap">{b.specialRequests}</p>
                 )}
@@ -254,6 +263,29 @@ function HostDetail({
         Annual rent: {money(b.rent)} · Payment:{" "}
         {b.escrow?.status.replaceAll("_", " ") || "PENDING"}
       </p>
+      {b.hostPayout && (
+        <div className="space-y-1 rounded-xl bg-brand-soft p-4">
+          <p>Annual rent: {money(b.rent ?? 0)}</p>
+          {Number(b.agentFee ?? 0) > 0 && <p>Disclosed agent fee: {money(b.agentFee)}</p>}
+          <p>Gross host proceeds: {money(b.hostPayout.grossAmount)}</p>
+          {b.hostPayout.feePercent > 0 ? (
+            <p>
+              Host success fee ({b.hostPayout.feePercent}%): −{" "}
+              {money(b.hostPayout.hostSuccessFee)}
+            </p>
+          ) : (
+            <p>No host success fee applies to this reservation.</p>
+          )}
+          <p className="font-semibold">
+            {b.hostPayout.estimated ? "Expected payout" : "Transferred to host"}: {money(b.hostPayout.payoutAmount)}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {b.hostPayout.estimated
+              ? "The fee is recorded only if the bank transfer succeeds."
+              : `Transfer status: ${b.hostPayout.transferStatus || "confirmed"}.`}
+          </p>
+        </div>
+      )}
       <ErrorNotice error={failure} />
       <ErrorNotice error={error} retry={reload} />
       {pending && (

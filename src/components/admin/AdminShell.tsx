@@ -65,7 +65,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <h1>Admin sign in</h1>
           <p>
             Use the email and password of an account with administrator access.
-            Your student or landlord profile stays separate.
+            Your student or Agent / Landlord profile stays separate.
           </p>
           {isAuthenticated && (
             <p className="admin-notice">

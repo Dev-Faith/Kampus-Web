@@ -183,7 +183,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   registerAsLandlord: async (payload) => {
     if (get().user?.role !== "LANDLORD") {
-      set({ error: "Please sign in with a separate landlord account." });
+      set({ error: "Please sign in with a separate Agent / Landlord account." });
       return false;
     }
     return get().completeProfile(payload);

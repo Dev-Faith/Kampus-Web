@@ -87,6 +87,7 @@ export function backendLodgeToProperty(lodge: BackendLodge): Property {
     numberOfRooms:
       lodge.numberOfRooms == null ? null : Number(lodge.numberOfRooms),
     serviceFee: lodge.serviceFee == null ? null : Number(lodge.serviceFee),
+    agentFeePercent: Number(lodge.agentFeePercent ?? 0),
     verifiedHost: lodge.landlord ? Boolean(lodge.landlord.isVerified) : null,
     saved: Boolean(lodge.saved),
     images,

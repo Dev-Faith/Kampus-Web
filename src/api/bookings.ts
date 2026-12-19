@@ -153,6 +153,16 @@ export const bookingsApi = {
     }
   },
 
+  async submitLandlordReview(
+    bookingId: string,
+    payload: { rating: number; comment?: string },
+  ): Promise<void> {
+    await apiClient.post<ApiResponse<unknown>>(
+      `/bookings/${encodeURIComponent(bookingId)}/review`,
+      payload,
+    );
+  },
+
   /**
    * Cancel booking
    * POST /api/bookings/:id/cancel

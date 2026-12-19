@@ -80,6 +80,20 @@ function BankForm({
   return (
     <div className="max-w-3xl space-y-6">
       <Panel>
+        <h2 className="text-xl font-semibold">Host success fee</h2>
+        <p>
+          For new reservations, Kampus deducts a 2% host success fee from your
+          payout amount (rent plus any disclosed agent fee) when the transfer is
+          sent. The student’s separate 3% protection fee is calculated on rent
+          and is not part of your payout.
+        </p>
+        <p className="rounded-xl bg-brand-soft p-4 text-sm">
+          Example: ₦100,000 rent + ₦10,000 agent fee = ₦110,000 gross. The 2%
+          host fee is ₦2,200, leaving ₦107,800 before any provider transfer
+          charge. Reservations already in progress keep their original terms.
+        </p>
+      </Panel>
+      <Panel>
         <h2 className="text-xl font-semibold">Current account</h2>
         <p>
           {p.bankName || "No bank added"} ·{" "}
@@ -137,7 +151,7 @@ function BankForm({
               />
             </label>
             <label>
-              BVN (optional, 11 digits)
+              BVN (11 digits; required before payouts can be verified)
               <PasswordInput
                 name="bvn"
                 visibilityLabel="BVN"
@@ -146,6 +160,7 @@ function BankForm({
                 pattern="[0-9]{11}"
                 minLength={11}
                 maxLength={11}
+                required={!p.bvn}
                 wrapperClassName="mt-1"
               />
             </label>

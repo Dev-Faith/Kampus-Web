@@ -258,7 +258,7 @@ export function Navbar() {
                         ? "Administrator"
                         : user.role === "STUDENT"
                           ? "Student Account"
-                          : "Landlord Account"}
+                          : "Agent / Landlord Account"}
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator className="bg-border" />
@@ -274,15 +274,21 @@ export function Navbar() {
                   {isHost ? (
                     <DropdownMenuItem
                       onClick={() => {
-                        window.location.href = isHostView
-                          ? "/explore"
-                          : "/host/dashboard";
+                        if (isHostView) {
+                          logout();
+                          setAuthRole("STUDENT");
+                          setAuthMode("signin");
+                          setIsAuthOpen(true);
+                          router.push("/explore");
+                        } else {
+                          router.push("/host/dashboard");
+                        }
                       }}
                       className="text-xs hover:bg-brand-soft cursor-pointer rounded-xl flex items-center justify-between"
                     >
                       <span>
                         {isHostView
-                          ? "Browse accommodation"
+                          ? "Browse as a student"
                           : "Open host dashboard"}
                       </span>
                       {role === "STUDENT" ? (
@@ -298,7 +304,7 @@ export function Navbar() {
                     >
                       <div className="flex items-center gap-1.5">
                         <Building2 className="h-3.5 w-3.5 text-brand-strong" />
-                        <span>Use a landlord account</span>
+                        <span>Use an Agent / Landlord account</span>
                       </div>
                     </DropdownMenuItem>
                   )}
@@ -441,7 +447,7 @@ export function Navbar() {
           <div className="flex flex-wrap items-center justify-center gap-3 border-b border-border bg-muted px-4 py-3 text-sm">
             <span>
               Finish setting up your{" "}
-              {user.role === "LANDLORD" ? "landlord" : "student"} account.
+              {user.role === "LANDLORD" ? "Agent / Landlord" : "student"} account.
             </span>
             <Button
               size="sm"

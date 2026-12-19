@@ -27,7 +27,10 @@ export function BookingDetail({ id }: { id: string }) {
     [actionError, setActionError] = useState(""),
     [form, setForm] = useState<"cancel" | "dispute" | null>(null),
     [reason, setReason] = useState(""),
-    [checkout, setCheckout] = useState<InitPaymentResponse | null>(null);
+    [checkout, setCheckout] = useState<InitPaymentResponse | null>(null),
+    [reviewRating, setReviewRating] = useState(5),
+    [reviewComment, setReviewComment] = useState(""),
+    [reviewBusy, setReviewBusy] = useState(false);
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
     setActionError("");
@@ -58,6 +61,23 @@ export function BookingDetail({ id }: { id: string }) {
         toast.info("Payment status refreshed.");
       }
     });
+  }
+  async function submitReview() {
+    setReviewBusy(true);
+    setActionError("");
+    try {
+      await bookingsApi.submitLandlordReview(id, {
+        rating: reviewRating,
+        comment: reviewComment.trim() || undefined,
+      });
+      toast.success("Review submitted");
+      setReviewComment("");
+      reload();
+    } catch (cause: unknown) {
+      setActionError(authError(cause, "Couldn’t submit your review."));
+    } finally {
+      setReviewBusy(false);
+    }
   }
   if (!b)
     return (
@@ -149,7 +169,11 @@ export function BookingDetail({ id }: { id: string }) {
               <dd>{money(b.rent ?? b.lodge?.rent)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt>Service fee</dt>
+              <dt>Agent fee ({Number(b.agentFeePercent ?? 0)}%)</dt>
+              <dd>{money(b.agentFee ?? 0)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Kampus protection fee (3% of rent)</dt>
               <dd>{money(b.serviceFee)}</dd>
             </div>
             <div className="flex justify-between gap-4 border-t border-border pt-3 font-semibold">
@@ -179,6 +203,40 @@ export function BookingDetail({ id }: { id: string }) {
                 remains visible here.
               </p>
             )}
+          {(b.canReview || b.landlordReview) && (
+            <div className="mt-5 space-y-3 border-t border-border pt-4">
+              <h3 className="font-semibold">Your host review</h3>
+              {b.landlordReview ? (
+                <div className="space-y-2">
+                  <p className="text-amber-600" aria-label={`${b.landlordReview.rating} out of 5 stars`}>
+                    {"★".repeat(b.landlordReview.rating)}{"☆".repeat(5 - b.landlordReview.rating)}
+                    <span className="ml-2 text-foreground">{b.landlordReview.rating}/5</span>
+                  </p>
+                  {b.landlordReview.comment && <p>{b.landlordReview.comment}</p>}
+                  <p className="text-sm text-muted-foreground">Verified review from your Kampus booking.</p>
+                </div>
+              ) : (
+                <form
+                  className="space-y-3"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void submitReview();
+                  }}
+                >
+                  <p className="text-sm text-muted-foreground">Share your experience, including any mismatch or issue. This review is separate from any support dispute.</p>
+                  <div className="flex gap-2" role="radiogroup" aria-label="Host rating">
+                    {[1, 2, 3, 4, 5].map((rating) => (
+                      <button key={rating} type="button" role="radio" aria-checked={reviewRating === rating} aria-label={`${rating} star${rating === 1 ? "" : "s"}`} onClick={() => setReviewRating(rating)} className="text-2xl text-amber-500">
+                        {rating <= reviewRating ? "★" : "☆"}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea className={inputClass} rows={3} maxLength={2000} placeholder="Comment (optional)" value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} />
+                  <Button type="submit" disabled={reviewBusy}>{reviewBusy ? "Submitting…" : "Submit review"}</Button>
+                </form>
+              )}
+            </div>
+          )}
           {["REFUND_PENDING", "REFUND_FAILED", "REFUNDED"].includes(
             payment || "",
           ) && (
