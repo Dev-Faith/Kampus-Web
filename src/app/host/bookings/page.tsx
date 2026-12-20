@@ -11,6 +11,7 @@ import {
   money,
   date,
   inputClass,
+  copyText,
   type ApiPage,
 } from "@/components/account/ui";
 import { Button } from "@/components/ui/button";
@@ -298,6 +299,27 @@ function HostDetail({
       <p className="break-all text-sm text-muted-foreground">
         Reference: {b.id}
       </p>
+      {b.paymentReference ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="break-all text-muted-foreground">
+            Payment reference: <code>{b.paymentReference}</code>
+          </span>
+          <Button
+            variant="outline"
+            onClick={() =>
+              void copyText(b.paymentReference!).then(
+                (ok) => ok && toast.success("Payment reference copied"),
+              )
+            }
+          >
+            Copy payment reference
+          </Button>
+        </div>
+      ) : b.escrow?.status.toUpperCase() === "PENDING" ? (
+        <p className="text-sm text-muted-foreground">
+          No payment reference is recorded for this booking yet.
+        </p>
+      ) : null}
       {b.tenant && (
         <>
           <p className="font-medium">{b.tenant.name}</p>

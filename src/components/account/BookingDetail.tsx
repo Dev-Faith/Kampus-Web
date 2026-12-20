@@ -131,6 +131,23 @@ export function BookingDetail({ id }: { id: string }) {
         <p className="break-all text-sm text-muted-foreground">
           Booking reference: {b.id}
         </p>
+        {b.paymentReference && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="break-all text-muted-foreground">
+              Payment reference: <code>{b.paymentReference}</code>
+            </span>
+            <Button
+              variant="outline"
+              onClick={() =>
+                void copyText(b.paymentReference!).then(
+                  (ok) => ok && toast.success("Payment reference copied"),
+                )
+              }
+            >
+              Copy payment reference
+            </Button>
+          </div>
+        )}
         <div className="flex flex-wrap gap-3">
           <Button
             variant="outline"
