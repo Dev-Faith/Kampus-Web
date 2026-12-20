@@ -104,6 +104,25 @@ export const bookingsApi = {
     return { success: response.data.success, message: response.data.message, ...response.data.data };
   },
 
+  async verifyLandlordBookingPayment(bookingId: string): Promise<{
+    success: boolean;
+    message?: string;
+    bookingId?: string;
+    escrowStatus?: string;
+    status?: string;
+    paymentConfirmed?: boolean;
+    providerStatus?: string;
+  }> {
+    const response = await apiClient.post<ApiResponse<{
+      bookingId?: string;
+      escrowStatus?: string;
+      status?: string;
+      paymentConfirmed?: boolean;
+      providerStatus?: string;
+    }>>(`/payments/landlord/bookings/${encodeURIComponent(bookingId)}/verify`);
+    return { success: response.data.success, message: response.data.message, ...response.data.data };
+  },
+
   /**
    * Fetch current authenticated student's bookings with escrow states
    * GET /api/bookings

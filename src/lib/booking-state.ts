@@ -25,6 +25,27 @@ export function bookingLabel(b: Pick<Booking, "status" | "escrow">) {
     )[status] || status
   );
 }
+
+export function hostBookingLabel(
+  b: Pick<Booking, "status" | "escrow" | "paymentMode" | "paymentReference">,
+) {
+  const status = b.status.toUpperCase();
+  const payment = b.escrow?.status.toUpperCase();
+  if (b.escrow?.reviewRequired || payment === "DISPUTED") return "Under review";
+  if (status === "PENDING" && payment === "HELD") {
+    return "Payment received · review booking";
+  }
+  if (
+    status === "PENDING" &&
+    payment === "PENDING" &&
+    b.paymentMode === "flutterwave" &&
+    Boolean(b.paymentReference)
+  ) {
+    return "Payment status check";
+  }
+  return bookingLabel(b);
+}
+
 export function bookingActions(b: Booking) {
   const status = b.status.toUpperCase(),
     payment = b.escrow?.status.toUpperCase();

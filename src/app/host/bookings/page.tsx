@@ -15,8 +15,9 @@ import {
 } from "@/components/account/ui";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/lib/use-api-resource";
-import { bookingLabel } from "@/lib/booking-state";
+import { hostBookingLabel } from "@/lib/booking-state";
 import { apiClient } from "@/api/client";
+import { bookingsApi } from "@/api/bookings";
 import { authError } from "@/lib/auth-errors";
 import { toast } from "@/lib/stores/useToastStore";
 import type { Booking } from "@/types/api";
@@ -31,6 +32,8 @@ type HostBooking = {
   estimatedRent: number;
   hostPayout?: Booking["hostPayout"];
   specialRequests?: string;
+  paymentReference?: string | null;
+  paymentMode?: Booking["paymentMode"];
   escrow: Booking["escrow"];
 };
 type Detail = Booking & {
@@ -54,11 +57,28 @@ function Bookings() {
     router = useRouter(),
     selected = params.get("bookingId");
   const [page, setPage] = useState(1),
-    [status, setStatus] = useState("PENDING");
+    [status, setStatus] = useState("PENDING"),
+    [checkingPaymentId, setCheckingPaymentId] = useState<string | null>(null);
   const { data, error, reload } = useApiResource<ApiPage<HostBooking>>(
     `/landlords/bookings?page=${page}&pageSize=12${status ? "&status=" + status : ""}`,
     30000,
   );
+  async function checkPayment(bookingId: string) {
+    setCheckingPaymentId(bookingId);
+    try {
+      const result = await bookingsApi.verifyLandlordBookingPayment(bookingId);
+      if (result.paymentConfirmed || result.escrowStatus === "HELD") {
+        toast.success("Payment confirmed. Review the booking request.");
+      } else {
+        toast.info("Flutterwave has not confirmed this payment yet. Do not ask the student to pay again.");
+      }
+      reload();
+    } catch (cause) {
+      toast.error(authError(cause, "Couldn’t verify payment status."));
+    } finally {
+      setCheckingPaymentId(null);
+    }
+  }
   return (
     <>
       {selected && (
@@ -111,7 +131,7 @@ function Bookings() {
                     {b.tenantName || "Student"}
                   </h2>
                   <span className="rounded-full bg-brand-soft px-3 py-1 text-sm text-brand-strong">
-                    {bookingLabel(b)}
+                    {hostBookingLabel(b)}
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -129,6 +149,18 @@ function Bookings() {
                   <p className="whitespace-pre-wrap">{b.specialRequests}</p>
                 )}
                 <Contact phone={b.tenantPhone} email={b.tenantEmail} />
+                {b.status.toUpperCase() === "PENDING" &&
+                  b.escrow?.status.toUpperCase() === "PENDING" &&
+                  b.paymentMode === "flutterwave" &&
+                  b.paymentReference && (
+                    <Button
+                      variant="outline"
+                      disabled={checkingPaymentId === b.id}
+                      onClick={() => void checkPayment(b.id)}
+                    >
+                      {checkingPaymentId === b.id ? "Checking with Flutterwave…" : "Check payment"}
+                    </Button>
+                  )}
                 <Link
                   href={`/host/bookings?bookingId=${b.id}`}
                   className="text-brand-strong underline"
@@ -192,6 +224,24 @@ function HostDetail({
   const [busy, setBusy] = useState(false),
     [failure, setFailure] = useState(""),
     [code, setCode] = useState("");
+  async function checkPaymentStatus() {
+    setBusy(true);
+    setFailure("");
+    try {
+      const result = await bookingsApi.verifyLandlordBookingPayment(id);
+      if (result.paymentConfirmed || result.escrowStatus === "HELD") {
+        toast.success("Payment confirmed. Review the booking request.");
+      } else {
+        toast.info("Flutterwave has not confirmed this payment yet. Do not ask the student to pay again.");
+      }
+      reload();
+      onChange();
+    } catch (cause) {
+      setFailure(authError(cause, "Couldn’t verify payment status."));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function act(action: string, body: object = {}) {
     setBusy(true);
     setFailure("");
@@ -243,7 +293,7 @@ function HostDetail({
         </Button>
       </div>
       <p>
-        {bookingLabel(b)} · Move-in {date(b.moveInDate)}
+        {hostBookingLabel(b)} · Move-in {date(b.moveInDate)}
       </p>
       <p className="break-all text-sm text-muted-foreground">
         Reference: {b.id}
@@ -263,6 +313,19 @@ function HostDetail({
         Annual rent: {money(b.rent)} · Payment:{" "}
         {b.escrow?.status.replaceAll("_", " ") || "PENDING"}
       </p>
+      {pending &&
+        b.escrow?.status.toUpperCase() === "PENDING" &&
+        b.paymentMode === "flutterwave" &&
+        b.paymentReference && (
+          <div className="space-y-2 rounded-xl border border-warning/30 bg-warning/10 p-4">
+            <p className="text-sm text-muted-foreground">
+              Check the existing Flutterwave transaction before asking the student to take any action. This does not start another payment.
+            </p>
+            <Button disabled={busy} onClick={() => void checkPaymentStatus()}>
+              {busy ? "Checking with Flutterwave…" : "Check payment"}
+            </Button>
+          </div>
+        )}
       {b.hostPayout && (
         <div className="space-y-1 rounded-xl bg-brand-soft p-4">
           <p>Annual rent: {money(b.rent ?? 0)}</p>
